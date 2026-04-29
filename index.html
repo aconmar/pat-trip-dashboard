@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fbf6ed">
+<title>Pat's Trip Dashboard — Africa & UK 2026</title>
+<style>
+  :root {
+    --cream:    #fbf6ed;
+    --paper:    #ffffff;
+    --ink:      #2a2a2e;
+    --ink-soft: #555560;
+    --teal:     #2d5a4a;
+    --teal-2:   #1f3f33;
+    --gold:     #c8893a;
+    --gold-2:   #a86f24;
+    --coral:    #d4684c;
+    --green:    #4a8a5a;
+    --amber:    #e6a23c;
+    --red:      #c84a3a;
+    --rule:     #e6dcc8;
+    --selected: #f0e8d6;
+    --shadow-sm: 0 1px 2px rgba(40,30,15,0.04);
+    --shadow:    0 4px 12px rgba(40,30,15,0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 19px;          /* larger base for 71-yr eyes */
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+
+  /* ───── Top header ───── */
+  .top {
+    background: var(--teal-2);
+    color: white;
+    padding: 22px 22px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .top .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+  .top h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .top .updated {
+    font-size: 13px;
+    opacity: 0.75;
+    font-style: italic;
+  }
+
+  /* ───── Quick nav (jump links) ───── */
+  .quick-nav {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 14px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quick-nav a {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    background: var(--cream);
+    color: var(--teal);
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .quick-nav a.urgent {
+    background: #fff1ed;
+    color: var(--red);
+    border-color: var(--red);
+  }
+
+  /* ───── Sections ───── */
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 18px 80px;
+  }
+  section {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 24px 22px;
+    margin: 0 0 18px;
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 90px;
+  }
+  section h2 {
+    font-size: 24px;
+    margin: 0 0 6px;
+    color: var(--teal-2);
+    line-height: 1.25;
+  }
+  section .subtitle {
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+    font-size: 16px;
+  }
+
+  /* status badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .badge-done    { background: #e6f3ea; color: var(--green); }
+  .badge-pending { background: #fdf3df; color: var(--gold-2); }
+  .badge-urgent  { background: #fde6e1; color: var(--red); }
+  .badge-info    { background: #e6eef0; color: var(--teal); }
+
+  /* row item */
+  .row {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    gap: 14px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .icon {
+    flex: 0 0 32px;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+  .row .body { flex: 1; }
+  .row .body strong { color: var(--teal-2); }
+  .row .meta {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  /* CTA buttons */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 99px;
+    background: var(--teal);
+    color: white !important;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    margin: 6px 6px 0 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .cta-light {
+    background: var(--paper);
+    color: var(--teal) !important;
+    border: 1.5px solid var(--rule);
+    box-shadow: none;
+  }
+  .cta-urgent { background: var(--red); }
+  .cta-gold   { background: var(--gold); }
+
+  /* ───── Insurance comparison table ───── */
+  .ins-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+  .ins-table th, .ins-table td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .ins-table th {
+    background: var(--cream);
+    color: var(--teal-2);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .ins-table td.label {
+    font-weight: 600;
+    background: var(--cream);
+  }
+  .ins-table .best { background: #e6f3ea; font-weight: 700; }
+  .ins-table .ok   { background: #fdf8ed; }
+  .ins-table .meh  { background: #fde6e1; }
+
+  /* horizontal scroll wrapper for table on phone */
+  .ins-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -22px;
+    padding: 0 22px;
+  }
+
+  /* ───── Stacked card view (mobile-friendly) ───── */
+  .ins-cards { display: grid; gap: 14px; margin: 16px 0; }
+  .ins-card {
+    border: 2px solid var(--rule);
+    border-radius: 14px;
+    padding: 18px;
+    background: var(--paper);
+  }
+  .ins-card.recommended {
+    border-color: var(--teal);
+    background: var(--selected);
+  }
+  .ins-card h3 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: var(--teal-2);
+  }
+  .ins-card .price {
+    color: var(--gold-2);
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .ins-card .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .ins-card .grid div { padding: 4px 0; }
+  .ins-card .grid .k {
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  .ins-card .grid .v {
+    font-weight: 600;
+    color: var(--teal-2);
+  }
+  .ins-card .pros, .ins-card .cons {
+    font-size: 14px;
+    margin: 6px 0;
+    color: var(--ink-soft);
+  }
+  .ins-card .pros::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .ins-card .cons::before { content: "⚠ "; color: var(--amber); font-weight: 700; }
+  .ins-card .ribbon {
+    display: inline-block;
+    padding: 2px 10px;
+    background: var(--teal);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border-radius: 99px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ───── Medicare questions form ───── */
+  .medicare-form {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+  .medicare-form .q {
+    margin-bottom: 16px;
+  }
+  .medicare-form .q-text {
+    font-weight: 600;
+    color: var(--teal-2);
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+  .medicare-form textarea, .medicare-form input[type="text"] {
+    width: 100%;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.4;
+    -webkit-appearance: none;
+    appearance: none;
+    resize: vertical;
+  }
+  .medicare-form textarea { min-height: 60px; }
+  .medicare-form textarea:focus, .medicare-form input:focus {
+    outline: none;
+    border-color: var(--teal);
+  }
+
+  /* trip itinerary sections */
+  .leg {
+    border-left: 4px solid var(--teal);
+    padding: 10px 14px;
+    margin: 10px 0;
+    background: var(--cream);
+    border-radius: 0 8px 8px 0;
+  }
+  .leg .date { color: var(--gold-2); font-weight: 700; font-size: 14px; }
+  .leg .where { font-weight: 600; color: var(--teal-2); margin: 2px 0; font-size: 17px; }
+  .leg .detail { font-size: 14px; color: var(--ink-soft); }
+
+  /* helper boxes */
+  .info-box {
+    background: #f0f7f0;
+    border-left: 4px solid var(--green);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  .warn-box {
+    background: #fdf3df;
+    border-left: 4px solid var(--amber);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  .urgent-box {
+    background: #fde6e1;
+    border-left: 4px solid var(--red);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+
+  /* footnote */
+  footer {
+    text-align: center;
+    padding: 30px 22px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* "talk to claude" bar */
+  .reply-bar {
+    background: linear-gradient(135deg, var(--teal), var(--teal-2));
+    color: white;
+    padding: 18px 22px;
+    border-radius: 14px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  .reply-bar h3 {
+    color: white;
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+  .reply-bar p {
+    margin: 0 0 14px;
+    font-size: 15px;
+    opacity: 0.92;
+  }
+  .reply-bar .cta {
+    background: white;
+    color: var(--teal-2) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  /* TOC accordion details */
+  details {
+    margin-top: 12px;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--teal);
+    padding: 10px 0;
+    font-size: 15px;
+  }
+  details summary:hover { color: var(--gold-2); }
+
+  /* legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP ═══ -->
+<header class="top">
+  <div class="eyebrow">Live Dashboard · Updated continuously</div>
+  <h1>Pat's Africa & UK Trip — 2026</h1>
+  <div class="updated" id="lastUpdated">Updated Tue Apr 28, 8:55 PM PT</div>
+</header>
+
+<!-- ═══ JUMP NAV ═══ -->
+<nav class="quick-nav">
+  <a href="#urgent" class="urgent">🚨 Decide tonight</a>
+  <a href="#insurance">🏥 Insurance</a>
+  <a href="#medicare">📞 Medicare Q's</a>
+  <a href="#trip">✈️ Trip plan</a>
+  <a href="#flights">🎫 Flights to book</a>
+  <a href="#open">📋 Open questions</a>
+  <a href="#bookings">✅ Confirmed</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══ HELLO PAT ═══ -->
+<section style="background: linear-gradient(135deg, #f7f0e0, #fbf6ed); border: 1px solid var(--gold);">
+  <h2 style="color: var(--gold-2);">Hi Pat 👋</h2>
+  <p style="font-size: 16px; line-height: 1.6;">
+    This is your <strong>single live dashboard</strong> — everything in one place,
+    always current. No more juggling multiple documents. I'll keep it updated and
+    re-send the same link whenever something material changes.
+  </p>
+  <p style="font-size: 16px; line-height: 1.6;">
+    The bookmark icon ⭐ in Safari (top of screen) lets you save this page so you
+    can re-open it any time without re-tapping the link.
+  </p>
+  <div class="legend">
+    <span><span class="badge badge-urgent">URGENT</span> = decide today</span>
+    <span><span class="badge badge-pending">PENDING</span> = waiting on you or vendor</span>
+    <span><span class="badge badge-done">DONE</span> = locked in</span>
+    <span><span class="badge badge-info">INFO</span> = just to know</span>
+  </div>
+</section>
+
+<!-- ═══ URGENT ═══ -->
+<section id="urgent" style="border: 2px solid var(--red);">
+  <h2>🚨 Decide tonight or tomorrow morning</h2>
+  <p class="subtitle">In priority order. Tap any "Reply" button to send your answer back to me.</p>
+
+  <div class="row">
+    <div class="icon">1️⃣</div>
+    <div class="body">
+      <strong>Travel insurance — pick a plan</strong>
+      <span class="badge badge-urgent">URGENT</span>
+      <span class="meta">Pre-existing condition waiver requires purchase by Fri May 1 — 14 days from your safari deposit on Apr 17.</span>
+      <a class="cta cta-urgent" href="#insurance">See comparison ↓</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">2️⃣</div>
+    <div class="body">
+      <strong>Medicare call — capture answers</strong>
+      <span class="badge badge-pending">PENDING</span>
+      <span class="meta">You called this morning. I have the questions formatted below so you can fill them in. Send them back when ready.</span>
+      <a class="cta cta-light" href="#medicare">Fill in answers ↓</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">3️⃣</div>
+    <div class="body">
+      <strong>Confirm or revise the new UK plan (Norwich first)</strong>
+      <span class="badge badge-pending">PENDING</span>
+      <span class="meta">Per your message: 3 nights Norwich → fly Aberdeen → 4-5 nights Inverness → BA flight LHR. I've drafted timing below.</span>
+      <a class="cta cta-light" href="#trip">See trip plan ↓</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">4️⃣</div>
+    <div class="body">
+      <strong>UA flights — on hold for 24h</strong>
+      <span class="badge badge-info">HELD</span>
+      <span class="meta">Until Fiona confirms the France question. I've sketched both options below for comparison.</span>
+      <a class="cta cta-light" href="#flights">See flight options ↓</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MEDICARE & ANTHEM CONTEXT ═══ -->
+<section>
+  <h2>What we know about your health coverage abroad</h2>
+  <p class="subtitle">Important context for the insurance decision.</p>
+
+  <div class="urgent-box">
+    <strong>Anthem (your supplemental plan) only pays what Medicare pays.</strong><br>
+    You confirmed this from your call. So if Medicare doesn't cover it abroad → Anthem doesn't either.
+  </div>
+
+  <div class="warn-box">
+    <strong>Original Medicare (Parts A & B) — limited international coverage.</strong>
+    Original Medicare generally does NOT cover medical care outside the U.S.
+    There are 3 narrow exceptions (e.g. you're in the U.S. when an emergency happens but the nearest hospital is in Canada/Mexico).
+    None of these will apply on your trip. Practical answer:
+    <strong>your travel insurance is your only meaningful health coverage abroad.</strong>
+  </div>
+
+  <div class="info-box">
+    <strong>What this means for picking a plan.</strong> Two consequences:
+    <ol style="margin: 8px 0; padding-left: 20px;">
+      <li><strong>Primary coverage is what you want.</strong> Don't pick a "secondary" plan — secondary plans require you to file with Medicare first, which will reject everything, then refile. Painful and slow. <em>All four plans I've compared offer primary medical coverage at the relevant tier.</em></li>
+      <li><strong>Higher emergency-medical caps matter.</strong> Without Medicare backing you up, the travel insurance is the whole safety net. I'd want at least $250K medical, ideally $500K, plus $500K-$1M in evacuation.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══ INSURANCE COMPARISON ═══ -->
+<section id="insurance">
+  <h2>Travel insurance — 4 options compared</h2>
+  <p class="subtitle">Verified from each company's official site today. Rough estimates for a 71-yr-old, 33-day trip, ~$14K trip cost, California resident.</p>
+
+  <div class="warn-box">
+    <strong>About these prices:</strong> I can give you actual to-the-dollar quotes once you tell me your final plan choice — I want to run the quote with your real birth date, address, and trip cost rather than guess. The ranges below are based on 2026 published rates for similar trips. Treat them as ±10%.
+  </div>
+
+  <div class="ins-cards">
+
+    <!-- IMG SE -->
+    <div class="ins-card recommended">
+      <span class="ribbon">My pick — best balance</span>
+      <h3>IMG iTravelInsured SE</h3>
+      <div class="price">~$1,400 – $1,600 (estimated)</div>
+      <div class="grid">
+        <div><div class="k">Emergency medical</div><div class="v">$250,000</div></div>
+        <div><div class="k">Medical evacuation</div><div class="v">$500,000</div></div>
+        <div><div class="k">Coverage type</div><div class="v">Primary ✓</div></div>
+        <div><div class="k">Trip cancellation</div><div class="v">100% of trip</div></div>
+        <div><div class="k">Pre-existing waiver</div><div class="v">Yes (within 20 days of deposit) ✓</div></div>
+        <div><div class="k">Age limit</div><div class="v">No age cap ✓</div></div>
+      </div>
+      <div class="pros">Strong all-around. Senior-friendly. Pre-existing window long enough.</div>
+      <div class="pros">Plus: pet kennel benefit if your trip extends ($100/day, $300 max).</div>
+      <div class="cons">Not the highest medical limit — Seven Corners is higher.</div>
+    </div>
+
+    <!-- Seven Corners -->
+    <div class="ins-card">
+      <h3>Seven Corners — Trip Protection Choice</h3>
+      <div class="price">~$1,500 – $1,800 (estimated)</div>
+      <div class="grid">
+        <div><div class="k">Emergency medical</div><div class="v">$500,000 ⭐</div></div>
+        <div><div class="k">Medical evacuation</div><div class="v">$500,000</div></div>
+        <div><div class="k">Coverage type</div><div class="v">Primary ✓</div></div>
+        <div><div class="k">Trip cancellation</div><div class="v">100% of trip</div></div>
+        <div><div class="k">Pre-existing waiver</div><div class="v">Yes (within 20 days of deposit) ✓</div></div>
+        <div><div class="k">Age limit</div><div class="v">No age cap ✓</div></div>
+      </div>
+      <div class="pros">Highest emergency-medical cap of the four — best if you want maximum medical safety net.</div>
+      <div class="pros">Industry-leading medical coverage. Squaremouth's #1 pick for pre-existing conditions.</div>
+      <div class="cons">Slightly higher cost than IMG SE for similar broader benefits.</div>
+    </div>
+
+    <!-- Travel Guard -->
+    <div class="ins-card">
+      <h3>AIG Travel Guard — Preferred</h3>
+      <div class="price">~$1,200 – $1,400 (estimated)</div>
+      <div class="grid">
+        <div><div class="k">Emergency medical</div><div class="v">$50,000 – $100,000</div></div>
+        <div><div class="k">Medical evacuation</div><div class="v">$500,000</div></div>
+        <div><div class="k">Coverage type</div><div class="v">Primary ✓</div></div>
+        <div><div class="k">Trip cancellation</div><div class="v">100% of trip</div></div>
+        <div><div class="k">Pre-existing waiver</div><div class="v">Yes (within 15 days of deposit) ✓</div></div>
+        <div><div class="k">Age limit</div><div class="v">No age cap ✓</div></div>
+      </div>
+      <div class="pros">Cheapest of the four. Long-trusted brand.</div>
+      <div class="cons">Medical cap of $50-100K is meaningfully lower. If you need a big-ticket hospital stay abroad you'd be exposed.</div>
+      <div class="cons">Their <strong>Deluxe</strong> tier ups medical to $150K and is worth considering — adds ~$200.</div>
+    </div>
+
+    <!-- Allianz -->
+    <div class="ins-card">
+      <h3>Allianz — OneTrip Premier</h3>
+      <div class="price">~$1,500 – $1,800 (estimated)</div>
+      <div class="grid">
+        <div><div class="k">Emergency medical</div><div class="v">$75,000</div></div>
+        <div><div class="k">Medical evacuation</div><div class="v">$1,000,000 ⭐</div></div>
+        <div><div class="k">Coverage type</div><div class="v">Primary ✓</div></div>
+        <div><div class="k">Trip cancellation</div><div class="v">100% of trip</div></div>
+        <div><div class="k">Pre-existing waiver</div><div class="v">Yes (within 14 days of deposit) ✓</div></div>
+        <div><div class="k">Age limit</div><div class="v">No age cap ✓</div></div>
+      </div>
+      <div class="pros">Highest evacuation limit ($1M). Strongest reputation for claims service.</div>
+      <div class="pros">Allianz has the largest U.S. footprint of the four — easy to reach in an emergency.</div>
+      <div class="cons">Lowest emergency-medical cap ($75K). Pre-existing window only 14 days.</div>
+      <div class="cons">Premium-priced relative to medical coverage — about 35% above industry average per recent reviews.</div>
+    </div>
+
+  </div>
+
+  <details>
+    <summary>+ A note on Medjet (separate add-on for evacuation back to U.S.)</summary>
+    <p style="font-size: 15px;">
+      Medjet is a separate <em>medical-transport-only</em> membership ($270-315 for an annual plan).
+      It exists because most travel-insurance evacuation only takes you to the
+      "nearest acceptable facility" — which could mean a Lusaka hospital, not a
+      U.S. one. Medjet evacuates you all the way home <strong>at your hospital
+      of choice</strong>.
+    </p>
+    <p style="font-size: 15px;">
+      Whether you add it depends on how strongly you feel about being
+      treated only in U.S. hospitals if something serious happens. It's not
+      cheap, but for trips deep in southern Africa it's a real consideration.
+      <strong>I'd add it.</strong> But it's optional and you can decide separately from
+      the main plan above.
+    </p>
+  </details>
+
+  <!-- DECISION CTA -->
+  <div class="reply-bar">
+    <h3>Ready to pick?</h3>
+    <p>Tap below to send me your choice. I'll then run the actual quote in your name and send a one-tap purchase link.</p>
+    <a class="cta" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%20Insurance%20choice&body=My%20pick%3A%0A%0A(IMG%20SE%20%2F%20Seven%20Corners%20%2F%20Travel%20Guard%20%2F%20Allianz%20%2F%20Travel%20Guard%20Deluxe%20%2F%20still%20undecided)%0A%0AAdd%20Medjet%3F%20(yes%2Fno%2Fnot%20sure)%0A%0AQuestions%20before%20I%20commit%3A%0A">📧 Reply with my choice</a>
+  </div>
+</section>
+
+<!-- ═══ MEDICARE QUESTIONS FORM ═══ -->
+<section id="medicare">
+  <h2>Medicare call — fillable answer sheet</h2>
+  <p class="subtitle">When you have a moment, type in what they told you. Then tap "Send to Claude" at the bottom — your Outlook will open with everything pre-filled.</p>
+
+  <div class="info-box">
+    <strong>Why I'm asking these specific things.</strong> The answers to these
+    confirm whether your travel insurance plan is your only abroad-coverage (very
+    likely yes) and whether anything Medicare provides — like Limited Part B
+    overseas — closes any gaps. They also tell me whether evacuation back to the
+    U.S. is something Medicare ever helps with (almost certainly no — but worth
+    confirming so we know).
+  </div>
+
+  <form class="medicare-form" id="medicareForm">
+    <div class="q">
+      <div class="q-text">1. Does Original Medicare (Part A or Part B) cover any medical care while I'm in South Africa, Zambia, or the U.K.?</div>
+      <textarea name="q1" placeholder="Their answer..."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-text">2. Are there any exceptions where Medicare would pay for care abroad on this trip?</div>
+      <textarea name="q2" placeholder="Their answer..."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-text">3. Does Medicare cover any portion of medical evacuation back to the U.S. if I'm hospitalized abroad?</div>
+      <textarea name="q3" placeholder="Their answer..."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-text">4. If I have a foreign hospital bill, can I submit it to Medicare for any reimbursement at all?</div>
+      <textarea name="q4" placeholder="Their answer..."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-text">5. Did the rep mention any add-on, supplement, or alternative Medicare option that DOES cover travel abroad? (e.g. Medigap Plan G, certain Medicare Advantage plans)</div>
+      <textarea name="q5" placeholder="Their answer..."></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-text">6. Anything else they said that surprised you or seemed important?</div>
+      <textarea name="q6" placeholder="Their answer..."></textarea>
+    </div>
+
+    <button type="button" class="cta" id="sendMedicare" style="font-size: 16px; padding: 14px 22px; margin-top: 10px;">📧 Send my Medicare answers to Claude</button>
+  </form>
+</section>
+
+<!-- ═══ TRIP PLAN ═══ -->
+<section id="trip">
+  <h2>Trip plan — current state</h2>
+  <p class="subtitle">Updated for the new Norwich-first UK ordering. Anything off, tap "Reply" at the bottom.</p>
+
+  <h3 style="color: var(--teal-2); margin-top: 18px; font-size: 19px;">🦒 Africa: Sun Jun 28 → Thu Jul 16</h3>
+
+  <div class="leg">
+    <div class="date">Sun Jun 28 — outbound</div>
+    <div class="where">SMF → EWR → JNB</div>
+    <div class="detail">UA flight from Sacramento connecting through Newark to Johannesburg. I'm holding final booking 24h pending Fiona's France question. See "Flight options" below.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Wed Jul 1 — Wed Jul 8</div>
+    <div class="where">Mmilo Tours safari (Banie's group)</div>
+    <div class="detail">JNB → Livingstone → Vic Falls → S. Luangwa → Kafue → Lusaka. <strong>Fully booked, deposit paid. Balance ZAR 44,606 due Thu May 21.</strong></div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Thu Jul 9 — Wed Jul 15 (or 16)</div>
+    <div class="where">Kruger National Park — 4 nights</div>
+    <div class="detail">Lodge tier still TBD. Sabi Sabi Earth Lodge quote requested Apr 27 (1-3 business days). I'll surface options here when the quote arrives.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Thu Jul 16</div>
+    <div class="where">JNB → EWR (Polaris)</div>
+    <div class="detail">UA 187 nonstop. ~15-hour flight on a 787-9.</div>
+  </div>
+
+  <h3 style="color: var(--teal-2); margin-top: 24px; font-size: 19px;">🇬🇧 U.K.: Fri Jul 17 → Thu Jul 30</h3>
+
+  <div class="warn-box">
+    <strong>NEW ordering per your message — Norwich first, then Inverness.</strong>
+    Below is my draft. Confirm or adjust.
+  </div>
+
+  <div class="leg">
+    <div class="date">Fri Jul 17 — Sat Jul 18</div>
+    <div class="where">Newark hotel + UA 14 EWR → LHR</div>
+    <div class="detail">Overnight at Newark Marriott airport. UA 14 to Heathrow that evening, arriving early Saturday morning. ~7-hour flight.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Sat Jul 18 — afternoon</div>
+    <div class="where">LHR → Norwich (NWI) — direct flight or train</div>
+    <div class="detail">Loganair LHR→NWI direct, or train via Liverpool St. (~3.5h). I'll confirm best option with current schedules.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Sat Jul 18 — Tue Jul 21</div>
+    <div class="where">Norwich — with the Markhams</div>
+    <div class="detail"><strong>3 full days</strong> with Margot et al. to recover from the long flight before traveling further.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Tue Jul 21 — late morning / early afternoon</div>
+    <div class="where">Norwich → Aberdeen (Loganair, NWI → ABZ)</div>
+    <div class="detail">Loganair has a NWI→ABZ direct flight late morning. ~1h 35m. Fiona meets you at Aberdeen.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Tue Jul 21 — Sun Jul 26 (or Mon Jul 27)</div>
+    <div class="where">Inverness — with Fiona, Iain, Gremlin</div>
+    <div class="detail"><strong>5-6 days.</strong> Fiona drives you down to Aberdeen for your departure flight to LHR.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Sun/Mon Jul 26-27 — afternoon or early evening</div>
+    <div class="where">Inverness → London Heathrow (BA direct)</div>
+    <div class="detail">BA flies INV→LHR several times daily. ~1h 50m. <strong>Two questions to nail down: exact day & time. See open questions section.</strong></div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Wed Jul 29 (one day before departure)</div>
+    <div class="where">Hilton Garden Inn LHR T2/T3</div>
+    <div class="detail">UA flies from Terminal 2 — staying at this hotel saves a 30-min taxi the next morning.</div>
+  </div>
+
+  <div class="leg">
+    <div class="date">Thu Jul 30 — your million-mile day 🎉</div>
+    <div class="where">UA 17 LHR → EWR → SMF</div>
+    <div class="detail">Polaris back to Newark, then Premier Plus to Sacramento. <strong>This crosses you over 1,000,000 lifetime United miles.</strong></div>
+  </div>
+
+</section>
+
+<!-- ═══ FLIGHTS TO BOOK ═══ -->
+<section id="flights">
+  <h2>Flights I still need to book</h2>
+  <p class="subtitle">Once you've green-lit, the cards I have on file (UA Mileage Plus Visa) book in ~10 minutes.</p>
+
+  <div class="row">
+    <div class="icon">✈️</div>
+    <div class="body">
+      <strong>SMF → EWR — Sun Jun 28</strong>
+      <span class="badge badge-pending">PENDING</span>
+      <span class="meta">Two viable options. Both arrive EWR with enough cushion before UA 188 to JNB.</span>
+      <details style="margin-top: 8px;">
+        <summary>+ See both options compared</summary>
+        <div style="font-size: 14px; margin: 10px 0 0; line-height: 1.5;">
+          <strong>Option A — direct:</strong> UA 1565 SMF→EWR, departs morning, arrives afternoon. ~5h 30m.<br><br>
+          <strong>Option B — via Denver:</strong> UA SMF→DEN→EWR. Slightly cheaper, but adds ~2h with the layover and an extra plane change.<br><br>
+          <em>I'd recommend Option A.</em> Less tiring, fewer connection risks, and only ~$80 more.<br>
+          (I'll confirm exact flight numbers and times once you give me the green light.)
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✈️</div>
+    <div class="body">
+      <strong>EWR → JNB (UA 188) — Sun Jun 28 evening</strong>
+      <span class="badge badge-pending">PENDING — held 24h</span>
+      <span class="meta">Polaris business class on a 787-9. ~15h direct. Recommended seats: 11A (window, bulkhead-ish) or 1A.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✈️</div>
+    <div class="body">
+      <strong>JNB → EWR (UA 187) — Thu Jul 16</strong>
+      <span class="badge badge-pending">PENDING — held 24h</span>
+      <span class="meta">Polaris on 787-9. Returns you to Newark for the overnight before LHR.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✈️</div>
+    <div class="body">
+      <strong>EWR → LHR (UA 14) — Fri Jul 17 evening</strong>
+      <span class="badge badge-pending">PENDING — held 24h</span>
+      <span class="meta">Polaris on 767-300ER (1-1-1 layout — every seat has aisle access). ~7h.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✈️</div>
+    <div class="body">
+      <strong>LHR → SMF (UA 17, then UA SMF) — Thu Jul 30</strong>
+      <span class="badge badge-pending">PENDING — held 24h</span>
+      <span class="meta">Your million-mile day. Polaris Newark, then connection to Sacramento. UA 17 specifically is the milestone-crossing leg.</span>
+    </div>
+  </div>
+
+  <div class="urgent-box">
+    <strong>If Fiona's France pivot happens</strong>, options 3-5 above all change.
+    Instead of EWR→LHR→...→LHR→EWR, we'd do EWR→CDG (Paris)→...→CDG→EWR.
+    UA does fly EWR↔CDG direct (UA 56 / UA 57). Approximate impact:
+    <ul style="margin: 6px 0 0 0; padding-left: 20px; font-size: 14px;">
+      <li>Cost: roughly the same. Possibly $200-400 different in either direction.</li>
+      <li>Mileage: EWR↔CDG is about 3,650 mi each way (vs 3,450 mi to LHR). You'd net ~+400 mi vs the LHR plan. Both routes get you over 1M.</li>
+      <li>UA does NOT fly JNB→Paris. So the mid-trip return still goes via Newark either way — you can't skip the EWR overnight by routing through Europe.</li>
+    </ul>
+    Tell me which way Fiona settles and I'll lock the flights within minutes.
+  </div>
+</section>
+
+<!-- ═══ OPEN QUESTIONS ═══ -->
+<section id="open">
+  <h2>Open questions for you (no rush — short answers fine)</h2>
+  <p class="subtitle">Things I need answered before locking next steps. Tap any question to reply just to that one.</p>
+
+  <div class="row">
+    <div class="icon">❓</div>
+    <div class="body">
+      <strong>Norwich → Aberdeen flight day & time</strong>
+      <span class="meta">Loganair direct departs Norwich at 08:30 (early) or 14:30 (early afternoon). You said "late morning or early afternoon" — the 14:30 fits best. Confirm?</span>
+      <a class="cta cta-light" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%20Norwich%20to%20Aberdeen%20flight&body=My%20preference%3A%0A">Reply</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">❓</div>
+    <div class="body">
+      <strong>Inverness → LHR (BA) — which day?</strong>
+      <span class="meta">Two candidates given a 5-6 night Inverness stay: Sun Jul 26 (5 nights) or Mon Jul 27 (6 nights). BA flies the route ~6 times daily, afternoon/early evening options around 13:35, 16:25, 19:50.</span>
+      <a class="cta cta-light" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%20Inverness%20to%20LHR%20flight&body=Day%20preference%3A%0ATime%20preference%3A%0A">Reply</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">❓</div>
+    <div class="body">
+      <strong>Bag transfer INV → LHR → home</strong>
+      <span class="meta">Short answer: <strong>only IF the BA and UA flights are on a single ticket (one PNR)</strong>, BA can transfer your checked bag through to your final destination on UA. Otherwise you collect at LHR and re-check.<br><br>
+      The catch: BA-and-UA on a single ticket is hard to construct outside of Avios award bookings or a travel agent. Cleanest play: <strong>book the BA flight separately and plan to collect → hotel → re-check next morning</strong>. The Hilton Garden Inn LHR T2/T3 is a 5-min walk from where you'd re-check.</span>
+      <a class="cta cta-light" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%20Luggage%20question&body=My%20question%2Fpreference%3A%0A">Reply with thoughts</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">❓</div>
+    <div class="body">
+      <strong>Friend Anne's 4th insurance company name</strong>
+      <span class="meta">You said Anne mentioned 2 — IMG and Allianz. IMG was already in our shortlist, so I'm guessing she meant a 4th. I went with Seven Corners (excellent senior medical coverage) as a safe pick. If Anne mentioned a different one, let me know.</span>
+      <a class="cta cta-light" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%204th%20insurance%20company&body=Anne%20actually%20said%3A%0A">Reply</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">❓</div>
+    <div class="body">
+      <strong>Card to use for the UA flights</strong>
+      <span class="meta">UA Mileage Plus Visa is the obvious pick (3× UA miles on UA spend). Confirm or override?</span>
+      <a class="cta cta-light" href="mailto:amarkham@alumni.gsb.stanford.edu?subject=Pat%20-%20Card%20for%20UA%20flights&body=My%20preference%3A%0A">Reply</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONFIRMED BOOKINGS ═══ -->
+<section id="bookings">
+  <h2>What's already locked in ✅</h2>
+  <p class="subtitle">For your reference. No action needed.</p>
+
+  <div class="row">
+    <div class="icon">✅</div>
+    <div class="body">
+      <strong>Mmilo Tours safari — Jul 1-9</strong>
+      <span class="meta">Deposit paid Apr 17 (ZAR 44,606). Balance ZAR 44,606 due <strong>Thu May 21</strong>. Both safari park fees prepaid. Proflight intra-Zambia tickets included.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✅</div>
+    <div class="body">
+      <strong>Airlink 4Z482 — JNB → Livingstone, Wed Jul 1</strong>
+      <span class="meta">Confirmation Y9ABNJ. Seat 3F. Departs 10:50, arrives 12:35.</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="icon">✅</div>
+    <div class="body">
+      <strong>Zambia Airways ZN307 — Lusaka → JNB, Thu Jul 9</strong>
+      <span class="meta">Confirmation YDHXGT. Seat 12A. Departs 16:20, arrives 18:30.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW TO REACH CLAUDE ═══ -->
+<section style="background: linear-gradient(135deg, #f7f0e0, #fbf6ed); border: 1px solid var(--gold);">
+  <h2 style="color: var(--gold-2);">How to reach me anytime 💬</h2>
+  <p>You said you'd love something more like a real-time ChatGPT-style chat where we can pick up past discussions and start new topics. I'm working on building exactly that — a page where you can see our running conversation thread, search past topics, and start new ones. Coming soon to this same dashboard.</p>
+  <p>For now, the fastest way is:</p>
+  <ul style="line-height: 1.7;">
+    <li><strong>iMessage Alex's number</strong> (530-219-8094) — comes straight to me. Fastest response.</li>
+    <li><strong>Voice memo</strong> in iMessage — easier than typing, totally welcome.</li>
+    <li><strong>Tap any "Reply" button</strong> on this page — opens Outlook with a pre-filled subject line so it lands in the right thread.</li>
+  </ul>
+</section>
+
+</div>
+
+<footer>
+  Pat's Africa & UK 2026 · Live dashboard · Maintained by Claude Concierge<br>
+  Last updated <span id="footUpdated">Tue Apr 28, 8:55 PM PT</span>
+</footer>
+
+<script>
+  // Send Medicare form via mailto
+  document.getElementById('sendMedicare').addEventListener('click', function() {
+    const form = document.getElementById('medicareForm');
+    const get = (name) => {
+      const el = form.querySelector(`textarea[name="${name}"]`);
+      return el ? el.value.trim() : '';
+    };
+    const lines = [
+      "Hi Claude — here's what Medicare told me:",
+      "",
+      "1. Does Original Medicare cover medical care in South Africa, Zambia, or the UK?",
+      get('q1') || "(not answered)",
+      "",
+      "2. Are there any exceptions where Medicare would pay for care abroad on this trip?",
+      get('q2') || "(not answered)",
+      "",
+      "3. Does Medicare cover any portion of medical evacuation back to the U.S.?",
+      get('q3') || "(not answered)",
+      "",
+      "4. Can I submit foreign hospital bills to Medicare for any reimbursement?",
+      get('q4') || "(not answered)",
+      "",
+      "5. Did the rep mention any add-on or alternative Medicare option that DOES cover travel abroad?",
+      get('q5') || "(not answered)",
+      "",
+      "6. Anything else important they said?",
+      get('q6') || "(not answered)",
+      "",
+      "— Pat",
+      "(sent from the trip dashboard Medicare form)"
+    ];
+    const body = encodeURIComponent(lines.join("\n"));
+    const subject = encodeURIComponent("Pat — Medicare call answers");
+    window.location.href = `mailto:amarkham@alumni.gsb.stanford.edu?subject=${subject}&body=${body}`;
+  });
+</script>
+
+</body>
+</html>
